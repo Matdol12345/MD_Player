@@ -1990,7 +1990,11 @@ unsafe fn cf_paint(hwnd: HWND, st: &Dlg) {
         let mut y = fy - cf_extra_h(st.links.len(), st.note, d);
         draw_text(hdc, f_body, &st.msg, &rect(pad, sc(CF_BODY_TOP, d), cw - pad, y.min(fy - sc(8, d))), p.text, DT_CF_BODY);
         let lh = sc(CF_LINK_H, d);
+        // 글자는 DirectWrite 로 그리므로 폭도 같은 방식으로 잰다(안 되면 GDI)
         let text_w = |s: &str| {
+            if let Some(w) = dwtext::text_width(hdc, f_body, s) {
+                return w;
+            }
             let w16: Vec<u16> = s.encode_utf16().collect();
             let mut size = windows::Win32::Foundation::SIZE::default();
             let old = SelectObject(hdc, HGDIOBJ(f_body.0));

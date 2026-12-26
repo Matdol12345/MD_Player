@@ -213,7 +213,7 @@ pub fn open_licenses_folder() {
     shell_open(target.to_string_lossy().as_ref());
 }
 
-/// 정보 창: 버전, 프리웨어 안내, 라이선스 안내, 공식 사이트·후원 링크. [라이선스 폴더]를 누르면 폴더를 연다.
+/// 정보 창: 버전, 무료 소프트웨어 안내, 라이선스 안내, 공식 사이트·후원 링크. [라이선스 폴더]를 누르면 폴더를 연다.
 pub fn show_about(main: HWND) {
     let mpv_ver = with_mpv_r(|m| m.get_property::<String>("mpv-version").unwrap_or_default()).unwrap_or_default();
     let ff_ver = with_mpv_r(|m| m.get_property::<String>("ffmpeg-version").unwrap_or_default()).unwrap_or_default();
@@ -223,7 +223,7 @@ pub fn show_about(main: HWND) {
          libmpv 기반 동영상 플레이어\n\n\
          재생 엔진: {}\n\
          FFmpeg: {}\n\n\
-         이 프로그램은 프리웨어입니다.\n\
+         이 프로그램은 GNU GPL v3 로 배포되는 무료 소프트웨어입니다.\n\
          개인, 기업, 관공서, 학교 등 누구나 자유롭게 사용할 수 있으며 자유롭게 배포할 수도 있습니다.\n\n\
          본 프로그램은 있는 그대로(AS IS) 제공되며, 특정 목적에 대한 적합성이나 오류 없음을 보증하지\n않습니다.\n\n\
          본 프로그램의 사용 또는 사용 불능으로 인해 발생하는 데이터 손실, 시스템 오류 등 모든 직·간접적\n손해에 대해 제작자는 어떠한 책임도 지지 않으며, 사용에 따른 모든 책임은 사용자에게 있습니다.\n\n\
@@ -234,10 +234,11 @@ pub fn show_about(main: HWND) {
     );
     let links = [
         ("공식 사이트: ", "https://metdol.tistory.com", "https://metdol.tistory.com"),
+        ("GitHub: ", "https://github.com/Matdol12345/MD_Player", "https://github.com/Matdol12345/MD_Player"),
         ("", "커피 한 잔 후원하기", "https://metdol.tistory.com/entry/%ED%9B%84%EC%9B%90%ED%95%98%EA%B8%B0"),
     ];
     st(|s| s.modal = true);
-    let r = unsafe { crate::settings::about_dialog(main, "MD 플레이어 정보", &text, "라이선스 폴더", "닫기", &links, "Copyright (C) 2026 MatDol. All rights reserved.") };
+    let r = unsafe { crate::settings::about_dialog(main, "MD 플레이어 정보", &text, "라이선스 폴더", "닫기", &links, "Copyright (C) 2026 MatDol. GNU GPL v3") };
     st(|s| s.modal = false);
     poke();
     if r {

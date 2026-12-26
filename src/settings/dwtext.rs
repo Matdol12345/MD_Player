@@ -69,6 +69,20 @@ pub(super) unsafe fn text_height(hdc: HDC, font: HFONT, s: &str, width: i32) -> 
     })
 }
 
+/// 한 줄 글자의 실제 폭(픽셀, 끝 공백 포함). 그릴 때와 같은 배치로 잰다
+pub(super) unsafe fn text_width(hdc: HDC, font: HFONT, s: &str) -> Option<i32> {
+    DW.with(|cell| {
+        let dw = cell.get_or_init(|| create()).as_ref()?;
+        let (format, _) = text_format(dw, hdc, font)?;
+        format.SetWordWrapping(DWRITE_WORD_WRAPPING_NO_WRAP).ok()?;
+        let text: Vec<u16> = s.encode_utf16().collect();
+        let layout = pixel_layout(dw, &text, &format, 100_000.0, 100_000.0)?;
+        let mut m = DWRITE_TEXT_METRICS::default();
+        layout.GetMetrics(&mut m).ok()?;
+        Some(m.widthIncludingTrailingWhitespace.ceil() as i32)
+    })
+}
+
 /// 글자 위치를 정수 픽셀에 맞추는 배치
 unsafe fn pixel_layout(dw: &Dw, text: &[u16], format: &IDWriteTextFormat, width: f32, height: f32) -> Option<IDWriteTextLayout> {
     dw.write.CreateGdiCompatibleTextLayout(text, format, width, height, 1.0, None, true).ok()
