@@ -2,16 +2,9 @@
 setlocal
 cd /d "%~dp0"
 
-rem ---------------------------------------------------------------
-rem  MD_Player distribution packager
-rem
-rem    package.bat          GPL build of libmpv-2.dll (default: includes GPL text)
-rem    package.bat lgpl     LGPL build of libmpv-2.dll (no GPL text)
-rem
+rem  Usage: package.bat [lgpl]   (default: GPL build of libmpv-2.dll)
 rem  Run build.bat first. Output: dist\MD_Player_v<version>\ and .zip
-rem  Optional: put ffmpeg.exe, whisper-cli.exe (+DLLs), whisper\ in an
-rem  "extras" folder and they will be copied into the package.
-rem ---------------------------------------------------------------
+rem  Files in "extras" are copied into the package (optional).
 
 set "MODE=%~1"
 if "%MODE%"=="" set "MODE=gpl"
@@ -43,13 +36,13 @@ set "OUT=dist\%NAME%"
 
 if exist "%OUT%" rmdir /s /q "%OUT%"
 if exist "dist\%NAME%.zip" del /q "dist\%NAME%.zip"
-mkdir "%OUT%" "%OUT%\licenses" "%OUT%\whisper\models" "%OUT%\source"
+mkdir "%OUT%" "%OUT%\licenses" "%OUT%\whisper\models"
 if errorlevel 1 (
     echo [ERROR] Could not create %OUT%
     goto :fail
 )
 
-echo [1/5] Program files
+echo [1/4] Program files
 copy /y "target\release\MD_Player.exe" "%OUT%\" >nul || goto :fail
 copy /y "target\release\libmpv-2.dll" "%OUT%\" >nul || goto :fail
 if exist "target\release\vulkan-1.dll" (
@@ -57,8 +50,13 @@ if exist "target\release\vulkan-1.dll" (
 ) else (
     echo [WARNING] vulkan-1.dll not found. The package will not run without a graphics driver.
 )
+if exist "ico\MDPlayerIco.dll" (
+    copy /y "ico\MDPlayerIco.dll" "%OUT%\" >nul || goto :fail
+) else (
+    echo [WARNING] ico\MDPlayerIco.dll not found. Files will show the program icon.
+)
 
-echo [2/5] Licenses
+echo [2/4] Licenses
 copy /y "licenses\README_LICENSES.txt" "%OUT%\licenses\" >nul || goto :fail
 copy /y "licenses\LGPL-2.1.txt" "%OUT%\licenses\" >nul || goto :fail
 copy /y "licenses\whisper.cpp-MIT.txt" "%OUT%\licenses\" >nul || goto :fail
@@ -67,16 +65,7 @@ copy /y "licenses\Vulkan-Loader-LICENSE.txt" "%OUT%\licenses\" >nul || goto :fai
 copy /y "licenses\VulkanRT-License.txt" "%OUT%\licenses\" >nul || goto :fail
 if /i "%MODE%"=="gpl" copy /y "licenses\GPL-3.0.txt" "%OUT%\licenses\" >nul
 
-echo [3/5] Source archive
-set "LIST='src','assets','.cargo','Cargo.toml','build.rs','build.bat','package.bat'"
-if exist "Cargo.lock" set "LIST=%LIST%,'Cargo.lock'"
-powershell -NoProfile -ExecutionPolicy Bypass -Command "Compress-Archive -Path %LIST% -DestinationPath '%OUT%\source\MD_Player_source_%VER%.zip' -Force"
-if errorlevel 1 (
-    echo [ERROR] Failed to create the source archive.
-    goto :fail
-)
-
-echo [4/5] Extras (optional)
+echo [3/4] Extras (optional)
 if exist "extras" (
     xcopy /e /i /y "extras\*" "%OUT%\" >nul
     echo        copied the contents of extras\
@@ -84,7 +73,7 @@ if exist "extras" (
     echo        no extras folder, skipped
 )
 
-echo [5/5] Zip
+echo [4/4] Zip
 powershell -NoProfile -ExecutionPolicy Bypass -Command "Compress-Archive -Path '%OUT%' -DestinationPath 'dist\%NAME%.zip' -Force"
 if errorlevel 1 (
     echo [ERROR] Failed to create the zip.

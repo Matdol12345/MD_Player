@@ -44,6 +44,13 @@ if errorlevel 1 (
 rem vulkan-1.dll (optional): libmpv needs it on PCs without a graphics driver (WinPE)
 if exist "%MPV_SOURCE%\64\vulkan-1.dll" copy /y "%MPV_SOURCE%\64\vulkan-1.dll" "target\release\" >nul
 
+rem MDPlayerIco.dll (optional): per-extension file icons, made by ico\MakePlayerIcoDll.bat
+if exist "ico\MDPlayerIco.dll" (
+    copy /y "ico\MDPlayerIco.dll" "target\release\" >nul
+) else (
+    echo [WARNING] ico\MDPlayerIco.dll not found. Run ico\MakePlayerIcoDll.bat for file icons.
+)
+
 if not exist "target\release\whisper\models" mkdir "target\release\whisper\models"
 
 echo.

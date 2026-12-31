@@ -11,7 +11,6 @@ fn main() {
         return;
     }
 
-    // 아이콘, 버전 정보(파일 속성 > 자세히)
     let mut res = winresource::WindowsResource::new();
     res.set_icon("assets/MD_Player.ico");
     res.set("ProductName", "MD_Player");
